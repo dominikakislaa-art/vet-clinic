@@ -139,6 +139,10 @@ class AppointmentIn(BaseModel):
     starts_at: datetime
 
 
+class RescheduleIn(BaseModel):
+    starts_at: datetime
+
+
 class AppointmentOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -308,6 +312,37 @@ def cancel_appointment(appointment_id: int, db=Depends(get_db)):
         )
 
     appointment.status = "cancelled"
+    db.commit()
+    db.refresh(appointment)
+    return appointment
+
+
+@app.post("/appointments/{appointment_id}/reschedule", response_model=AppointmentOut)
+def reschedule_appointment(appointment_id: int, data: RescheduleIn, db=Depends(get_db)):
+    appointment = db.get(Appointment, appointment_id)
+    if appointment is None:
+        raise HTTPException(status_code=404, detail="Приём не найден")
+    if appointment.status != "planned":
+        raise HTTPException(
+            status_code=400,
+            detail="Перенести можно только запланированный приём",
+        )
+
+    busy = db.scalar(
+        select(Appointment).where(
+            Appointment.id != appointment_id,
+            Appointment.doctor_id == appointment.doctor_id,
+            Appointment.starts_at == data.starts_at,
+            Appointment.status != "cancelled",
+        )
+    )
+    if busy is not None:
+        raise HTTPException(
+            status_code=400,
+            detail="У этого врача уже есть приём на это время",
+        )
+
+    appointment.starts_at = data.starts_at
     db.commit()
     db.refresh(appointment)
     return appointment

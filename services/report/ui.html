@@ -5,291 +5,719 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ветклиника</title>
 <style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #0f766e;
+    --primary-2: #14b8a6;
+    --soft: #ccfbf1;
+    --danger: #dc2626;
+    --warn: #d97706;
+    --sidebar: #072a28;
+    --sidebar-text: #a7f3d0;
+    --shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 8px 24px -18px rgba(15, 23, 42, .35);
+  }
+
+  body.dark {
+    --bg: #0b1220;
+    --card: #111a2e;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #1e293b;
+    --primary: #14b8a6;
+    --primary-2: #2dd4bf;
+    --soft: #0f3d3a;
+    --sidebar: #071a19;
+    --sidebar-text: #99f6e4;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px -18px rgba(0, 0, 0, .8);
+  }
+
   * { box-sizing: border-box; }
+
   body {
     margin: 0;
-    font-family: "Segoe UI", Arial, sans-serif;
-    background: #eef4f1;
-    color: #1f2937;
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    transition: background .2s, color .2s;
   }
-  header {
-    background: #166534;
-    color: #fff;
-    padding: 18px 28px;
+
+  a { color: var(--primary); }
+
+  .app { display: flex; min-height: 100vh; }
+
+  /* ---------- боковое меню ---------- */
+
+  .sidebar {
+    width: 248px;
+    flex-shrink: 0;
+    background: var(--sidebar);
+    color: var(--sidebar-text);
+    padding: 22px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
   }
-  header h1 { margin: 0; font-size: 24px; }
-  header p { margin: 4px 0 0; font-size: 14px; opacity: .85; }
-  header a { color: #bbf7d0; font-size: 13px; }
-  nav { display: flex; gap: 8px; padding: 12px 28px 0; }
-  nav button {
+
+  .brand { display: flex; gap: 12px; align-items: center; padding: 0 6px; }
+  .brand .logo {
+    width: 42px; height: 42px;
+    display: grid; place-items: center;
+    background: var(--primary-2);
+    border-radius: 12px;
+    font-size: 22px;
+  }
+  .brand b { display: block; font-size: 16px; color: #fff; }
+  .brand small { font-size: 11px; opacity: .7; }
+
+  .menu { display: flex; flex-direction: column; gap: 6px; }
+  .menu-item {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%;
+    padding: 11px 12px;
     border: 0;
-    background: #d7e8de;
-    padding: 10px 18px;
-    border-radius: 8px 8px 0 0;
-    cursor: pointer;
-    font-size: 15px;
-  }
-  nav button.active { background: #fff; font-weight: 600; }
-  main { padding: 20px 28px 60px; }
-  section { display: none; }
-  section.active { display: block; }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 16px;
-  }
-  .card {
-    background: #fff;
     border-radius: 10px;
-    padding: 16px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
-    margin-bottom: 16px;
+    background: transparent;
+    color: var(--sidebar-text);
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: background .15s, color .15s;
   }
-  .card h2 { margin: 0 0 12px; font-size: 16px; }
-  .card h3 { margin: 16px 0 8px; font-size: 14px; color: #4b5563; }
-  label { display: block; font-size: 13px; color: #4b5563; margin-bottom: 4px; }
+  .menu-item:hover { background: rgba(255, 255, 255, .08); }
+  .menu-item.active { background: var(--primary-2); color: #042f2e; font-weight: 600; }
+  .menu-item .ico { font-size: 17px; width: 20px; text-align: center; }
+
+  .sidebar-footer { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+  .sidebar-footer .ghost {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 0;
+    background: rgba(255, 255, 255, .06);
+    color: var(--sidebar-text);
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .sidebar-footer .ghost:hover { background: rgba(255, 255, 255, .12); }
+
+  /* ---------- основная часть ---------- */
+
+  .main { flex: 1; padding: 26px 34px 70px; max-width: 1280px; }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  .topbar h1 { margin: 0; font-size: 25px; }
+  .topbar p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+  .pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; animation: fade .18s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- карточки ---------- */
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .card h2 { margin: 0; font-size: 16px; }
+  .card h4 { margin: 18px 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 18px;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    gap: 13px;
+    align-items: center;
+    box-shadow: var(--shadow);
+  }
+  .stat .icon {
+    width: 46px; height: 46px;
+    border-radius: 13px;
+    background: var(--soft);
+    display: grid; place-items: center;
+    font-size: 21px;
+    flex-shrink: 0;
+  }
+  .stat .value { font-size: 21px; font-weight: 700; line-height: 1.1; }
+  .stat .label { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  /* ---------- списки ---------- */
+
+  .list-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .list-item:last-child { border-bottom: 0; }
+  .list-icon {
+    width: 38px; height: 38px;
+    border-radius: 11px;
+    background: var(--soft);
+    display: grid; place-items: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+  .list-body { flex: 1; min-width: 0; }
+  .list-body b { font-size: 14px; }
+  .list-body small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+  /* ---------- формы ---------- */
+
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+
   input, select {
     width: 100%;
-    padding: 8px 10px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
     font-size: 14px;
     margin-bottom: 10px;
-    background: #fff;
+    background: var(--card);
+    color: var(--text);
+    outline: none;
   }
-  button.primary {
-    background: #16a34a;
-    color: #fff;
+  input:focus, select:focus { border-color: var(--primary-2); box-shadow: 0 0 0 3px rgba(20, 184, 166, .15); }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0 16px;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-end;
+    margin-bottom: 14px;
+  }
+  .filters .field { min-width: 150px; flex: 1; }
+  .filters input, .filters select { margin-bottom: 0; }
+
+  .search { max-width: 260px; margin-bottom: 0; }
+
+  /* ---------- кнопки ---------- */
+
+  .btn {
     border: 0;
-    padding: 10px 16px;
-    border-radius: 6px;
-    cursor: pointer;
+    border-radius: 9px;
+    padding: 9px 15px;
     font-size: 14px;
-  }
-  button.primary:hover { background: #15803d; }
-  button.mini {
-    border: 1px solid #86efac;
-    background: #f0fdf4;
-    color: #166534;
-    padding: 4px 10px;
-    border-radius: 6px;
     cursor: pointer;
-    font-size: 12px;
-    margin-right: 4px;
+    background: var(--primary);
+    color: #fff;
+    transition: filter .15s, transform .05s;
   }
-  button.mini.danger { border-color: #fca5a5; background: #fef2f2; color: #991b1b; }
+  .btn:hover { filter: brightness(1.1); }
+  .btn:active { transform: translateY(1px); }
+  .btn.small { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+  .btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn.ghost:hover { background: var(--soft); }
+  .btn.danger { background: var(--danger); }
+
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+  /* ---------- таблицы ---------- */
+
+  .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
-  th { color: #6b7280; font-weight: 600; }
+  th {
+    text-align: left;
+    padding: 9px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td { padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: rgba(20, 184, 166, .06); }
+  tr.clickable { cursor: pointer; }
   td.num, th.num { text-align: right; }
-  .empty { color: #9ca3af; font-size: 14px; }
-  .big { font-size: 22px; font-weight: 700; color: #15803d; }
-  .total { margin: 0 0 4px; font-size: 15px; }
-  .badge { padding: 2px 8px; border-radius: 10px; font-size: 12px; white-space: nowrap; }
+  td.actions { white-space: nowrap; }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
   .badge.planned { background: #dbeafe; color: #1e40af; }
   .badge.done { background: #dcfce7; color: #166534; }
   .badge.cancelled { background: #fee2e2; color: #991b1b; }
+  .badge.warn { background: #fef3c7; color: #92400e; }
+
+  body.dark .badge.planned { background: #1e3a8a; color: #bfdbfe; }
+  body.dark .badge.done { background: #14532d; color: #bbf7d0; }
+  body.dark .badge.cancelled { background: #7f1d1d; color: #fecaca; }
+  body.dark .badge.warn { background: #78350f; color: #fde68a; }
+
+  /* ---------- график ---------- */
+
+  .chart {
+    display: flex;
+    gap: 10px;
+    height: 170px;
+    margin: 10px 0 6px;
+    padding-top: 8px;
+  }
+  .bar-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .bar-value { font-size: 11px; color: var(--muted); }
+  .bar-track { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+  .bar {
+    width: 100%;
+    max-width: 56px;
+    margin: 0 auto;
+    border-radius: 6px 6px 0 0;
+    background: linear-gradient(180deg, var(--primary-2), var(--primary));
+    min-height: 4px;
+    transition: height .3s;
+  }
+  .bar-label { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+  /* ---------- модальное окно ---------- */
+
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, .55);
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    z-index: 50;
+  }
+  .modal[hidden] { display: none; }
+  .modal-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 22px;
+    width: min(720px, 100%);
+    max-height: 86vh;
+    overflow: auto;
+    position: relative;
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .5);
+  }
+  .modal-close {
+    position: absolute;
+    top: 12px; right: 14px;
+    border: 0;
+    background: transparent;
+    font-size: 22px;
+    color: var(--muted);
+    cursor: pointer;
+    line-height: 1;
+  }
+  .modal-head { display: flex; gap: 14px; align-items: center; margin-bottom: 6px; }
+  .pet-avatar {
+    width: 54px; height: 54px;
+    border-radius: 14px;
+    background: var(--soft);
+    display: grid; place-items: center;
+    font-size: 26px;
+  }
+  .modal h3 { margin: 0; font-size: 19px; }
+
+  .muted { color: var(--muted); font-size: 13px; }
+  .empty { color: var(--muted); font-size: 13px; padding: 8px 0; }
+  .big { font-size: 24px; font-weight: 700; color: var(--primary); }
+  .total { margin: 0 0 2px; font-size: 15px; }
+
+  details.card summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    list-style: none;
+  }
+  details.card summary::-webkit-details-marker { display: none; }
+  details.card summary::before { content: "＋ "; color: var(--primary); }
+  details.card[open] summary::before { content: "－ "; }
+  details.card[open] summary { margin-bottom: 14px; }
+
   #message {
     position: fixed;
     right: 20px;
     bottom: 20px;
     padding: 12px 16px;
-    border-radius: 8px;
+    border-radius: 10px;
     background: #16a34a;
     color: #fff;
     font-size: 14px;
     opacity: 0;
-    transition: opacity .3s;
+    transform: translateY(8px);
+    transition: opacity .25s, transform .25s;
     pointer-events: none;
+    z-index: 60;
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .5);
   }
-  #message.error { background: #dc2626; }
-  #message.show { opacity: 1; }
+  #message.error { background: var(--danger); }
+  #message.show { opacity: 1; transform: none; }
+
+  /* ---------- мобильный вид ---------- */
+
+  @media (max-width: 860px) {
+    .app { flex-direction: column; }
+    .sidebar {
+      width: 100%;
+      height: auto;
+      position: static;
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      overflow-x: auto;
+    }
+    .brand small, .sidebar-footer { display: none; }
+    .menu { flex-direction: row; }
+    .menu-item { white-space: nowrap; }
+    .main { padding: 18px 16px 50px; }
+    .topbar { flex-direction: column; }
+  }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>Ветклиника</h1>
-  <p>Учебный проект — владельцы, питомцы, приёмы и прививки. <a href="/docs" target="_blank">Документация API</a></p>
-</header>
+<div class="app">
 
-<nav>
-  <button class="active" data-tab="clients">Клиенты</button>
-  <button data-tab="appointments">Приёмы</button>
-  <button data-tab="reports">Отчёты</button>
-</nav>
-
-<main>
-
-  <!-- КЛИЕНТЫ -->
-  <section id="clients" class="active">
-    <div class="grid">
-      <div class="card">
-        <h2>Новый владелец</h2>
-        <form id="ownerForm">
-          <label>ФИО</label>
-          <input id="ownerName" placeholder="Иванов Иван Иванович" required>
-          <label>Телефон</label>
-          <input id="ownerPhone" placeholder="+375 29 123-45-67">
-          <button class="primary">Добавить</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>Новый питомец</h2>
-        <form id="petForm">
-          <label>Кличка</label>
-          <input id="petName" placeholder="Барсик" required>
-          <label>Вид</label>
-          <select id="petSpecies">
-            <option>кошка</option>
-            <option>собака</option>
-            <option>попугай</option>
-            <option>другое</option>
-          </select>
-          <label>Порода</label>
-          <input id="petBreed" placeholder="Британская">
-          <label>Владелец</label>
-          <select id="petOwner" required></select>
-          <button class="primary">Добавить</button>
-        </form>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">🐾</div>
+      <div>
+        <b>Ветклиника</b>
+        <small>учебный проект</small>
       </div>
     </div>
 
-    <div class="card">
-      <h2>Питомцы</h2>
-      <table>
-        <thead>
-          <tr>
-            <th class="num">ID</th>
-            <th>Кличка</th>
-            <th>Вид</th>
-            <th>Порода</th>
-            <th>Владелец</th>
-          </tr>
-        </thead>
-        <tbody id="petsBody"></tbody>
-      </table>
-      <p id="petsEmpty" class="empty" hidden>Питомцев пока нет.</p>
+    <nav class="menu">
+      <button class="menu-item active" data-tab="dashboard"><span class="ico">📊</span> Обзор</button>
+      <button class="menu-item" data-tab="clients"><span class="ico">🐾</span> Клиенты</button>
+      <button class="menu-item" data-tab="appointments"><span class="ico">📅</span> Приёмы</button>
+      <button class="menu-item" data-tab="reports"><span class="ico">📈</span> Отчёты</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="ghost" id="themeToggle">🌙 Тёмная тема</button>
+      <a class="ghost" href="/docs" target="_blank">📘 Документация API</a>
     </div>
-  </section>
+  </aside>
 
-  <!-- ПРИЁМЫ -->
-  <section id="appointments">
-    <div class="grid">
-      <div class="card">
-        <h2>Новый врач</h2>
-        <form id="doctorForm">
-          <label>ФИО</label>
-          <input id="doctorName" placeholder="Петрова Анна Сергеевна" required>
-          <label>Специализация</label>
-          <input id="doctorSpecialization" value="терапевт">
-          <button class="primary">Добавить</button>
-        </form>
+  <main class="main">
+
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">Обзор</h1>
+        <p id="pageSubtitle">Главное за сегодня</p>
+      </div>
+      <span class="pill" id="todayLabel"></span>
+    </header>
+
+    <!-- ОБЗОР -->
+    <section id="dashboard" class="page active">
+      <div class="stats" id="statsGrid"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>Ближайшие приёмы</h2></div>
+          <div id="upcomingList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Скоро прививка</h2></div>
+          <div id="dashVaccinations"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- КЛИЕНТЫ -->
+    <section id="clients" class="page">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>Новый владелец</h2></div>
+          <form id="ownerForm">
+            <label>ФИО</label>
+            <input id="ownerName" placeholder="Иванов Иван Иванович" required>
+            <label>Телефон</label>
+            <input id="ownerPhone" placeholder="+375 29 123-45-67">
+            <button class="btn">Добавить</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Новый питомец</h2></div>
+          <form id="petForm">
+            <div class="form-grid">
+              <div>
+                <label>Кличка</label>
+                <input id="petName" placeholder="Барсик" required>
+              </div>
+              <div>
+                <label>Вид</label>
+                <select id="petSpecies">
+                  <option>кошка</option>
+                  <option>собака</option>
+                  <option>попугай</option>
+                  <option>другое</option>
+                </select>
+              </div>
+              <div>
+                <label>Порода</label>
+                <input id="petBreed" placeholder="Британская">
+              </div>
+              <div>
+                <label>Владелец</label>
+                <select id="petOwner" required></select>
+              </div>
+            </div>
+            <button class="btn">Добавить</button>
+          </form>
+        </div>
       </div>
 
       <div class="card">
-        <h2>Новая услуга</h2>
-        <form id="serviceForm">
-          <label>Название</label>
-          <input id="serviceName" placeholder="Консультация" required>
-          <label>Цена, Br</label>
-          <input id="servicePrice" type="number" value="25" min="0" step="0.01" required>
-          <button class="primary">Добавить</button>
-        </form>
+        <div class="card-head">
+          <h2>Питомцы</h2>
+          <input class="search" id="petSearch" placeholder="Поиск по кличке или владельцу">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="num">ID</th>
+                <th>Кличка</th>
+                <th>Вид</th>
+                <th>Порода</th>
+                <th>Владелец</th>
+              </tr>
+            </thead>
+            <tbody id="petsBody"></tbody>
+          </table>
+        </div>
+        <p id="petsEmpty" class="empty" hidden>Питомцев пока нет.</p>
       </div>
+    </section>
 
+    <!-- ПРИЁМЫ -->
+    <section id="appointments" class="page">
       <div class="card">
-        <h2>Запись на приём</h2>
-        <form id="appointmentForm">
-          <label>Питомец</label>
-          <select id="appointmentPet" required></select>
-          <label>Врач</label>
-          <select id="appointmentDoctor" required></select>
-          <label>Услуга</label>
-          <select id="appointmentService" required></select>
-          <label>Дата и время</label>
-          <input id="appointmentTime" type="datetime-local" required>
-          <button class="primary">Записать</button>
-        </form>
+        <div class="card-head">
+          <h2>Приёмы</h2>
+        </div>
+
+        <div class="filters">
+          <div class="field">
+            <label>Статус</label>
+            <select id="filterStatus">
+              <option value="">Все статусы</option>
+              <option value="planned">Запланирован</option>
+              <option value="done">Завершён</option>
+              <option value="cancelled">Отменён</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Врач</label>
+            <select id="filterDoctor"></select>
+          </div>
+          <div class="field">
+            <label>С даты</label>
+            <input id="filterFrom" type="date">
+          </div>
+          <div class="field">
+            <label>По дату</label>
+            <input id="filterTo" type="date">
+          </div>
+          <button class="btn" id="applyFilters">Показать</button>
+          <button class="btn ghost" id="resetFilters">Сбросить</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="num">ID</th>
+                <th>Питомец</th>
+                <th>Врач</th>
+                <th>Услуга</th>
+                <th>Когда</th>
+                <th>Статус</th>
+                <th class="num">Цена</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="appointmentsBody"></tbody>
+          </table>
+        </div>
+        <p id="appointmentsEmpty" class="empty" hidden>Приёмов пока нет.</p>
       </div>
 
+      <details class="card">
+        <summary>Добавить врача, услугу, запись или вакцинацию</summary>
+
+        <div class="form-grid">
+          <form id="doctorForm">
+            <h4 style="margin-top:0">Новый врач</h4>
+            <label>ФИО</label>
+            <input id="doctorName" placeholder="Петрова Анна Сергеевна" required>
+            <label>Специализация</label>
+            <input id="doctorSpecialization" value="терапевт">
+            <button class="btn">Добавить</button>
+          </form>
+
+          <form id="serviceForm">
+            <h4 style="margin-top:0">Новая услуга</h4>
+            <label>Название</label>
+            <input id="serviceName" placeholder="Консультация" required>
+            <label>Цена, Br</label>
+            <input id="servicePrice" type="number" value="25" min="0" step="0.01" required>
+            <button class="btn">Добавить</button>
+          </form>
+
+          <form id="appointmentForm">
+            <h4 style="margin-top:0">Запись на приём</h4>
+            <label>Питомец</label>
+            <select id="appointmentPet" required></select>
+            <label>Врач</label>
+            <select id="appointmentDoctor" required></select>
+            <label>Услуга</label>
+            <select id="appointmentService" required></select>
+            <label>Дата и время</label>
+            <input id="appointmentTime" type="datetime-local" required>
+            <button class="btn">Записать</button>
+          </form>
+
+          <form id="vaccinationForm">
+            <h4 style="margin-top:0">Вакцинация</h4>
+            <label>Питомец</label>
+            <select id="vaccinationPet" required></select>
+            <label>Вакцина</label>
+            <input id="vaccinationName" placeholder="Бешенство" required>
+            <label>Дата прививки</label>
+            <input id="vaccinationDate" type="date" required>
+            <p class="empty" style="margin-top:0">Следующая — через год.</p>
+            <button class="btn">Сохранить</button>
+          </form>
+        </div>
+      </details>
+    </section>
+
+    <!-- ОТЧЁТЫ -->
+    <section id="reports" class="page">
       <div class="card">
-        <h2>Вакцинация</h2>
-        <form id="vaccinationForm">
-          <label>Питомец</label>
-          <select id="vaccinationPet" required></select>
-          <label>Вакцина</label>
-          <input id="vaccinationName" placeholder="Бешенство" required>
-          <label>Дата прививки</label>
-          <input id="vaccinationDate" type="date" required>
-          <p class="empty" style="margin-top:0">Следующая прививка — через год (можно изменить в API).</p>
-          <button class="primary">Сохранить</button>
-        </form>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Приёмы</h2>
-      <table>
-        <thead>
-          <tr>
-            <th class="num">ID</th>
-            <th>Питомец</th>
-            <th>Врач</th>
-            <th>Услуга</th>
-            <th>Когда</th>
-            <th>Статус</th>
-            <th class="num">Цена</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody id="appointmentsBody"></tbody>
-      </table>
-      <p id="appointmentsEmpty" class="empty" hidden>Приёмов пока нет.</p>
-    </div>
-  </section>
-
-  <!-- ОТЧЁТЫ -->
-  <section id="reports">
-    <div class="grid">
-      <div class="card">
-        <h2>Выручка за период</h2>
-        <form id="revenueForm">
-          <label>С даты</label>
-          <input id="revenueFrom" type="date" required>
-          <label>По дату</label>
-          <input id="revenueTo" type="date" required>
-          <button class="primary">Посчитать</button>
-        </form>
-        <div id="revenueResult" style="margin-top:12px;"></div>
+        <div class="card-head"><h2>Выручка за период</h2></div>
+        <div class="filters">
+          <div class="field">
+            <label>С даты</label>
+            <input id="revenueFrom" type="date" required>
+          </div>
+          <div class="field">
+            <label>По дату</label>
+            <input id="revenueTo" type="date" required>
+          </div>
+          <button class="btn" id="revenueButton">Посчитать</button>
+        </div>
+        <div id="revenueResult"></div>
       </div>
 
-      <div class="card">
-        <h2>Загрузка врачей</h2>
-        <form id="doctorsForm">
-          <label>С даты</label>
-          <input id="doctorsFrom" type="date" required>
-          <label>По дату</label>
-          <input id="doctorsTo" type="date" required>
-          <button class="primary">Показать</button>
-        </form>
-        <div id="doctorsResult" style="margin-top:12px;"></div>
-      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>Загрузка врачей</h2></div>
+          <div class="filters">
+            <div class="field">
+              <label>С даты</label>
+              <input id="doctorsFrom" type="date">
+            </div>
+            <div class="field">
+              <label>По дату</label>
+              <input id="doctorsTo" type="date">
+            </div>
+            <button class="btn" id="doctorsButton">Показать</button>
+          </div>
+          <div id="doctorsResult"></div>
+        </div>
 
-      <div class="card">
-        <h2>Скоро прививка</h2>
-        <form id="vaccinationsForm">
-          <label>Показать, кому прививаться в ближайшие дни</label>
-          <input id="vaccinationsDays" type="number" value="30" min="0">
-          <button class="primary">Показать</button>
-        </form>
-        <div id="vaccinationsResult" style="margin-top:12px;"></div>
+        <div class="card">
+          <div class="card-head"><h2>Скоро прививка</h2></div>
+          <div class="filters">
+            <div class="field">
+              <label>Ближайшие дни</label>
+              <input id="vaccinationsDays" type="number" value="30" min="0">
+            </div>
+            <button class="btn" id="vaccinationsButton">Показать</button>
+          </div>
+          <div id="vaccinationsResult"></div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-</main>
+  </main>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-card">
+    <button class="modal-close" id="modalClose">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
 
 <div id="message"></div>
 
@@ -299,13 +727,15 @@
   const REPORT = "http://127.0.0.1:8003";
 
   const STATUS = { planned: "Запланирован", done: "Завершён", cancelled: "Отменён" };
+  const SPECIES_ICON = { "кошка": "🐈", "собака": "🐕", "попугай": "🦜" };
 
   let petsCache = [];
+  let appointmentsCache = [];
 
   const $ = (id) => document.getElementById(id);
 
   function esc(text) {
-    return String(text).replace(/[&<>"']/g, (ch) => ({
+    return String(text ?? "").replace(/[&<>"']/g, (ch) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     })[ch]);
   }
@@ -314,12 +744,16 @@
     return Number(value).toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " Br";
   }
 
+  function speciesIcon(species) {
+    return SPECIES_ICON[species] || "🐾";
+  }
+
   function toast(text, isError) {
     const box = $("message");
     box.textContent = text;
     box.className = "show" + (isError ? " error" : "");
     clearTimeout(toast.timer);
-    toast.timer = setTimeout(() => { box.className = ""; }, 3000);
+    toast.timer = setTimeout(() => { box.className = ""; }, 3200);
   }
 
   async function api(url, options) {
@@ -356,6 +790,12 @@
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-01`;
   }
 
+  function lastDayOfMonth() {
+    const d = new Date();
+    const last = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+    return `${last.getFullYear()}-${pad(last.getMonth() + 1)}-${pad(last.getDate())}`;
+  }
+
   function tomorrowAt(hour) {
     const d = new Date();
     d.setDate(d.getDate() + 1);
@@ -375,90 +815,331 @@
     return list.map((item) => `<option value="${item.id}">${esc(label(item))}</option>`).join("");
   }
 
-  // ---------- вкладки ----------
+  // ---------- модальное окно ----------
 
-  document.querySelectorAll("nav button").forEach((button) => {
-    button.onclick = () => {
-      document.querySelectorAll("nav button").forEach((b) => b.classList.remove("active"));
-      document.querySelectorAll("section").forEach((s) => s.classList.remove("active"));
-      button.classList.add("active");
-      $(button.dataset.tab).classList.add("active");
-      refreshAll();
-    };
+  function openModal(html) {
+    $("modalBody").innerHTML = html;
+    $("modal").hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeModal() {
+    $("modal").hidden = true;
+    $("modalBody").innerHTML = "";
+    document.body.style.overflow = "";
+  }
+
+  $("modalClose").onclick = closeModal;
+  $("modal").addEventListener("click", (event) => {
+    if (event.target.id === "modal") closeModal();
   });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeModal();
+  });
+
+  // ---------- навигация ----------
+
+  const PAGES = {
+    dashboard: ["Обзор", "Главное за сегодня"],
+    clients: ["Клиенты", "Владельцы и питомцы"],
+    appointments: ["Приёмы", "Записи, диагнозы и вакцинации"],
+    reports: ["Отчёты", "Выручка, загрузка врачей и прививки"],
+  };
+
+  function setPage(tab) {
+    document.querySelectorAll(".menu-item").forEach((button) => {
+      button.classList.toggle("active", button.dataset.tab === tab);
+    });
+    document.querySelectorAll(".page").forEach((page) => {
+      page.classList.toggle("active", page.id === tab);
+    });
+
+    $("pageTitle").textContent = PAGES[tab][0];
+    $("pageSubtitle").textContent = PAGES[tab][1];
+
+    const task = {
+      dashboard: loadDashboard,
+      clients: loadPets,
+      appointments: loadAppointments,
+      reports: loadRevenue,
+    }[tab];
+
+    task().catch((error) => toast(error.message, true));
+  }
+
+  document.querySelectorAll(".menu-item").forEach((button) => {
+    button.onclick = () => setPage(button.dataset.tab);
+  });
+
+  // ---------- тема ----------
+
+  function applyTheme() {
+    const dark = localStorage.getItem("theme") === "dark";
+    document.body.classList.toggle("dark", dark);
+    $("themeToggle").textContent = dark ? "☀️ Светлая тема" : "🌙 Тёмная тема";
+  }
+
+  $("themeToggle").onclick = () => {
+    const dark = !document.body.classList.contains("dark");
+    localStorage.setItem("theme", dark ? "dark" : "light");
+    applyTheme();
+  };
 
   // ---------- загрузка данных ----------
 
   async function loadOwners() {
     const list = await api(CLIENTS + "/owners");
-    $("petOwner").innerHTML = options(list, (o) => o.full_name, "сначала создайте владельца");
+    $("petOwner").innerHTML = options(list, (owner) => owner.full_name, "сначала создайте владельца");
   }
 
   async function loadPets() {
-    petsCache = await api(CLIENTS + "/pets");
+    const query = $("petSearch").value.trim();
+    const url = CLIENTS + "/pets" + (query ? "?q=" + encodeURIComponent(query) : "");
+    const list = await api(url);
 
-    $("petsBody").innerHTML = petsCache.map((p) => `
-      <tr>
-        <td class="num">${p.id}</td>
-        <td>${esc(p.name)}</td>
-        <td>${esc(p.species)}</td>
-        <td>${esc(p.breed) || "—"}</td>
-        <td>${esc(p.owner_name)}</td>
+    $("petsBody").innerHTML = list.map((pet) => `
+      <tr class="clickable" data-pet="${pet.id}">
+        <td class="num">${pet.id}</td>
+        <td><b>${speciesIcon(pet.species)} ${esc(pet.name)}</b></td>
+        <td>${esc(pet.species)}</td>
+        <td>${esc(pet.breed) || "—"}</td>
+        <td>${esc(pet.owner_name)}</td>
       </tr>`).join("");
-    $("petsEmpty").hidden = petsCache.length > 0;
 
-    const petOptions = options(petsCache, (p) => `${p.name} (${p.owner_name})`, "сначала создайте питомца");
-    $("appointmentPet").innerHTML = petOptions;
-    $("vaccinationPet").innerHTML = petOptions;
+    $("petsEmpty").hidden = list.length > 0;
+    $("petsEmpty").textContent = query ? "Ничего не найдено." : "Питомцев пока нет.";
+  }
+
+  async function loadPetOptions() {
+    petsCache = await api(CLIENTS + "/pets");
+    const list = options(petsCache, (pet) => `${pet.name} (${pet.owner_name})`, "сначала создайте питомца");
+    $("appointmentPet").innerHTML = list;
+    $("vaccinationPet").innerHTML = list;
   }
 
   async function loadDoctors() {
     const list = await api(CLINIC + "/doctors");
-    $("appointmentDoctor").innerHTML = options(list, (d) => `${d.full_name} — ${d.specialization}`, "сначала создайте врача");
+    $("appointmentDoctor").innerHTML = options(
+      list, (doctor) => `${doctor.full_name} — ${doctor.specialization}`, "сначала создайте врача"
+    );
+    $("filterDoctor").innerHTML = `<option value="">Все врачи</option>` + list.map(
+      (doctor) => `<option value="${doctor.id}">${esc(doctor.full_name)}</option>`
+    ).join("");
   }
 
   async function loadServices() {
     const list = await api(CLINIC + "/services");
-    $("appointmentService").innerHTML = options(list, (s) => `${s.name} — ${money(s.price)}`, "сначала создайте услугу");
+    $("appointmentService").innerHTML = options(
+      list, (service) => `${service.name} — ${money(service.price)}`, "сначала создайте услугу"
+    );
   }
 
   async function loadAppointments() {
-    const list = await api(CLINIC + "/appointments");
-    const petsById = Object.fromEntries(petsCache.map((p) => [p.id, p]));
+    const params = new URLSearchParams();
+    if ($("filterStatus").value) params.set("status", $("filterStatus").value);
+    if ($("filterDoctor").value) params.set("doctor_id", $("filterDoctor").value);
+    if ($("filterFrom").value) params.set("date_from", $("filterFrom").value);
+    if ($("filterTo").value) params.set("date_to", $("filterTo").value);
 
-    $("appointmentsBody").innerHTML = list.map((a) => {
-      const pet = petsById[a.pet_id];
-      const actions = a.status === "planned"
-        ? `<button class="mini" data-action="done" data-id="${a.id}">Завершить</button>
-           <button class="mini danger" data-action="cancel" data-id="${a.id}">Отменить</button>`
-        : "";
+    const suffix = params.toString() ? "?" + params.toString() : "";
+    appointmentsCache = await api(CLINIC + "/appointments" + suffix);
+
+    const petsById = Object.fromEntries(petsCache.map((pet) => [pet.id, pet]));
+
+    $("appointmentsBody").innerHTML = appointmentsCache.map((appointment) => {
+      const pet = petsById[appointment.pet_id];
+      const petName = pet ? `${speciesIcon(pet.species)} ${pet.name}` : `#${appointment.pet_id}`;
+
+      const actions = appointment.status === "planned"
+        ? `<button class="btn small" data-action="done" data-id="${appointment.id}">Завершить</button>
+           <button class="btn small ghost" data-action="move" data-id="${appointment.id}">Перенести</button>
+           <button class="btn small danger" data-action="cancel" data-id="${appointment.id}">Отменить</button>`
+        : `<span class="muted">—</span>`;
+
       return `
         <tr>
-          <td class="num">${a.id}</td>
-          <td>${pet ? esc(pet.name) : "#" + a.pet_id}</td>
-          <td>${esc(a.doctor_name)}</td>
-          <td>${esc(a.service_name)}</td>
-          <td>${formatDateTime(a.starts_at)}</td>
-          <td><span class="badge ${a.status}">${STATUS[a.status] || a.status}</span></td>
-          <td class="num">${money(a.price)}</td>
-          <td>${actions}</td>
+          <td class="num">${appointment.id}</td>
+          <td>${esc(petName)}</td>
+          <td>${esc(appointment.doctor_name)}</td>
+          <td>${esc(appointment.service_name)}</td>
+          <td>${formatDateTime(appointment.starts_at)}</td>
+          <td><span class="badge ${appointment.status}">${STATUS[appointment.status] || appointment.status}</span></td>
+          <td class="num">${money(appointment.price)}</td>
+          <td class="actions">${actions}</td>
         </tr>`;
     }).join("");
 
-    $("appointmentsEmpty").hidden = list.length > 0;
+    $("appointmentsEmpty").hidden = appointmentsCache.length > 0;
   }
 
-  async function refreshAll() {
+  async function loadDashboard() {
+    const data = await api(REPORT + "/report/dashboard");
+
+    const cards = [
+      ["🐾", "Питомцы", data.pets],
+      ["👥", "Владельцы", data.owners],
+      ["📅", "Приёмов сегодня", data.appointments_today],
+      ["🗓", "Запланировано", data.planned],
+      ["💰", "Выручка за месяц", money(data.revenue_month)],
+      ["💉", "Скоро прививка", data.vaccinations_soon],
+    ];
+
+    $("statsGrid").innerHTML = cards.map(([icon, label, value]) => `
+      <div class="stat">
+        <div class="icon">${icon}</div>
+        <div>
+          <div class="value">${value}</div>
+          <div class="label">${label}</div>
+        </div>
+      </div>`).join("");
+
+    $("upcomingList").innerHTML = data.upcoming.length
+      ? data.upcoming.map((appointment) => `
+          <div class="list-item">
+            <div class="list-icon">📅</div>
+            <div class="list-body">
+              <b>${esc(appointment.pet_name)}</b>
+              <small>${esc(appointment.doctor_name)} · ${formatDateTime(appointment.starts_at)}</small>
+            </div>
+            <span class="badge planned">Запланирован</span>
+          </div>`).join("")
+      : `<p class="empty">Запланированных приёмов нет.</p>`;
+
+    const vaccinations = await api(REPORT + "/report/vaccinations?days=30");
+    $("dashVaccinations").innerHTML = vaccinations.length
+      ? vaccinations.slice(0, 5).map((row) => `
+          <div class="list-item">
+            <div class="list-icon">💉</div>
+            <div class="list-body">
+              <b>${esc(row.pet)}</b>
+              <small>${esc(row.vaccine)} · ${row.next_date}</small>
+            </div>
+            <span class="badge ${row.days_left <= 7 ? "warn" : "planned"}">${row.days_left} дн.</span>
+          </div>`).join("")
+      : `<p class="empty">Ближайших прививок нет.</p>`;
+  }
+
+  // ---------- карточка питомца ----------
+
+  async function openPetCard(petId) {
     try {
-      await loadOwners();
-      await loadPets();
-      await loadDoctors();
-      await loadServices();
-      await loadAppointments();
+      const data = await api(`${REPORT}/report/pet/${petId}`);
+      const pet = data.pet;
+
+      const appointments = data.appointments.length
+        ? data.appointments.map((appointment) => `
+            <tr>
+              <td>${formatDateTime(appointment.starts_at)}</td>
+              <td>${esc(appointment.doctor_name)}</td>
+              <td>${esc(appointment.service_name)}</td>
+              <td><span class="badge ${appointment.status}">${STATUS[appointment.status]}</span></td>
+              <td class="num">${money(appointment.price)}</td>
+            </tr>`).join("")
+        : `<tr><td colspan="5" class="empty">Приёмов ещё не было.</td></tr>`;
+
+      const vaccinations = data.vaccinations.length
+        ? data.vaccinations.map((row) => `
+            <tr>
+              <td>${esc(row.vaccine)}</td>
+              <td>${row.date}</td>
+              <td>${row.next_date}</td>
+            </tr>`).join("")
+        : `<tr><td colspan="3" class="empty">Прививок ещё не было.</td></tr>`;
+
+      openModal(`
+        <div class="modal-head">
+          <div class="pet-avatar">${speciesIcon(pet.species)}</div>
+          <div>
+            <h3>${esc(pet.name)}</h3>
+            <p class="muted" style="margin:2px 0 0">
+              ${esc(pet.species)}${pet.breed ? " · " + esc(pet.breed) : ""} · ${esc(pet.owner_name)}
+            </p>
+          </div>
+        </div>
+
+        <h4>Приёмы</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Когда</th><th>Врач</th><th>Услуга</th><th>Статус</th><th class="num">Цена</th></tr></thead>
+            <tbody>${appointments}</tbody>
+          </table>
+        </div>
+
+        <h4>Прививки</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Вакцина</th><th>Дата</th><th>Следующая</th></tr></thead>
+            <tbody>${vaccinations}</tbody>
+          </table>
+        </div>`);
     } catch (error) {
       toast(error.message, true);
     }
   }
+
+  // ---------- действия с приёмом ----------
+
+  function openReschedule(appointment) {
+    openModal(`
+      <h3>Перенести приём #${appointment.id}</h3>
+      <p class="muted" style="margin:6px 0 16px">
+        ${esc(appointment.doctor_name)} · ${esc(appointment.service_name)}
+      </p>
+      <label>Новая дата и время</label>
+      <input id="moveTime" type="datetime-local" value="${appointment.starts_at.slice(0, 16)}">
+      <div class="modal-actions">
+        <button class="btn ghost" id="moveCancel">Отмена</button>
+        <button class="btn" id="moveSave">Сохранить</button>
+      </div>`);
+
+    $("moveCancel").onclick = closeModal;
+    $("moveSave").onclick = async () => {
+      try {
+        await postJson(`${CLINIC}/appointments/${appointment.id}/reschedule`, {
+          starts_at: $("moveTime").value,
+        });
+        closeModal();
+        await loadAppointments();
+        toast("Приём перенесён");
+      } catch (error) {
+        toast(error.message, true);
+      }
+    };
+  }
+
+  $("appointmentsBody").addEventListener("click", async (event) => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+
+    const id = Number(button.dataset.id);
+    const appointment = appointmentsCache.find((row) => row.id === id);
+
+    try {
+      if (button.dataset.action === "done") {
+        const diagnosis = prompt("Диагноз:");
+        if (diagnosis === null) return;
+        if (!diagnosis.trim()) {
+          toast("Диагноз обязателен", true);
+          return;
+        }
+        await postJson(`${CLINIC}/appointments/${id}/complete`, { diagnosis: diagnosis.trim() });
+        toast("Приём завершён");
+        await loadAppointments();
+      }
+
+      if (button.dataset.action === "cancel") {
+        await api(`${CLINIC}/appointments/${id}/cancel`, { method: "POST" });
+        toast("Приём отменён");
+        await loadAppointments();
+      }
+
+      if (button.dataset.action === "move" && appointment) {
+        openReschedule(appointment);
+      }
+    } catch (error) {
+      toast(error.message, true);
+    }
+  });
 
   // ---------- формы ----------
 
@@ -471,7 +1152,7 @@
       });
       $("ownerName").value = "";
       $("ownerPhone").value = "";
-      await refreshAll();
+      await loadOwners();
       toast("Владелец добавлен");
     } catch (error) { toast(error.message, true); }
   };
@@ -487,7 +1168,8 @@
       });
       $("petName").value = "";
       $("petBreed").value = "";
-      await refreshAll();
+      await loadPetOptions();
+      await loadPets();
       toast("Питомец добавлен");
     } catch (error) { toast(error.message, true); }
   };
@@ -500,7 +1182,7 @@
         specialization: $("doctorSpecialization").value.trim() || "терапевт",
       });
       $("doctorName").value = "";
-      await refreshAll();
+      await loadDoctors();
       toast("Врач добавлен");
     } catch (error) { toast(error.message, true); }
   };
@@ -513,7 +1195,7 @@
         price: Number($("servicePrice").value),
       });
       $("serviceName").value = "";
-      await refreshAll();
+      await loadServices();
       toast("Услуга добавлена");
     } catch (error) { toast(error.message, true); }
   };
@@ -545,63 +1227,88 @@
     } catch (error) { toast(error.message, true); }
   };
 
-  // ---------- действия с приёмом ----------
+  // ---------- поиск и фильтры ----------
 
-  $("appointmentsBody").addEventListener("click", async (event) => {
-    const button = event.target.closest("button[data-action]");
-    if (!button) return;
+  $("petSearch").oninput = () => {
+    loadPets().catch((error) => toast(error.message, true));
+  };
 
-    const id = Number(button.dataset.id);
-    try {
-      if (button.dataset.action === "done") {
-        const diagnosis = prompt("Диагноз:");
-        if (diagnosis === null) return;
-        if (!diagnosis.trim()) {
-          toast("Диагноз обязателен", true);
-          return;
-        }
-        await postJson(`${CLINIC}/appointments/${id}/complete`, { diagnosis: diagnosis.trim() });
-        toast("Приём завершён");
-      } else {
-        await api(`${CLINIC}/appointments/${id}/cancel`, { method: "POST" });
-        toast("Приём отменён");
-      }
-      await loadAppointments();
-    } catch (error) { toast(error.message, true); }
+  $("petsBody").addEventListener("click", (event) => {
+    const row = event.target.closest("tr[data-pet]");
+    if (row) openPetCard(Number(row.dataset.pet));
   });
+
+  $("applyFilters").onclick = () => {
+    loadAppointments().catch((error) => toast(error.message, true));
+  };
+
+  $("resetFilters").onclick = () => {
+    $("filterStatus").value = "";
+    $("filterDoctor").value = "";
+    $("filterFrom").value = "";
+    $("filterTo").value = "";
+    loadAppointments().catch((error) => toast(error.message, true));
+  };
 
   // ---------- отчёты ----------
 
-  $("revenueForm").onsubmit = async (event) => {
-    event.preventDefault();
-    try {
-      const params = new URLSearchParams({
-        date_from: $("revenueFrom").value,
-        date_to: $("revenueTo").value,
-      });
-      const r = await api(REPORT + "/report/revenue?" + params);
+  function renderChart(rows) {
+    if (!rows.length) {
+      return `<p class="empty">Нет завершённых приёмов за период.</p>`;
+    }
 
-      const doctorRows = r.by_doctor.map((row) => `
-        <tr><td>${esc(row.doctor)}</td><td class="num">${row.count}</td><td class="num">${money(row.revenue)}</td></tr>`).join("");
-      const serviceRows = r.by_service.map((row) => `
-        <tr><td>${esc(row.service)}</td><td class="num">${row.count}</td><td class="num">${money(row.revenue)}</td></tr>`).join("");
+    const max = Math.max(...rows.map((row) => row.revenue));
+    return `<div class="chart">${rows.map((row) => {
+      const height = max ? Math.max(5, Math.round(row.revenue / max * 100)) : 5;
+      const day = row.date.slice(8, 10) + "." + row.date.slice(5, 7);
+      return `
+        <div class="bar-wrap" title="${row.date}: ${money(row.revenue)}">
+          <div class="bar-value">${Math.round(row.revenue)}</div>
+          <div class="bar-track"><div class="bar" style="height:${height}%"></div></div>
+          <div class="bar-label">${day}</div>
+        </div>`;
+    }).join("")}</div>`;
+  }
 
-      $("revenueResult").innerHTML = `
-        <p class="total">Выручка: <span class="big">${money(r.total)}</span></p>
-        <p class="empty">Завершённых приёмов: ${r.appointments}</p>
-        ${r.by_doctor.length ? `
-          <h3>По врачам</h3>
-          <table><thead><tr><th>Врач</th><th class="num">Приёмов</th><th class="num">Выручка</th></tr></thead>
-          <tbody>${doctorRows}</tbody></table>` : ""}
-        ${r.by_service.length ? `
-          <h3>По услугам</h3>
-          <table><thead><tr><th>Услуга</th><th class="num">Приёмов</th><th class="num">Выручка</th></tr></thead>
-          <tbody>${serviceRows}</tbody></table>` : ""}`;
-    } catch (error) { toast(error.message, true); }
+  async function loadRevenue() {
+    const params = new URLSearchParams({
+      date_from: $("revenueFrom").value,
+      date_to: $("revenueTo").value,
+    });
+    const data = await api(REPORT + "/report/revenue?" + params);
+
+    const doctorRows = data.by_doctor.map((row) => `
+      <tr><td>${esc(row.doctor)}</td><td class="num">${row.count}</td><td class="num">${money(row.revenue)}</td></tr>`).join("");
+    const serviceRows = data.by_service.map((row) => `
+      <tr><td>${esc(row.service)}</td><td class="num">${row.count}</td><td class="num">${money(row.revenue)}</td></tr>`).join("");
+
+    $("revenueResult").innerHTML = `
+      <p class="total">Выручка: <span class="big">${money(data.total)}</span></p>
+      <p class="muted" style="margin:0 0 4px">Завершённых приёмов: ${data.appointments}</p>
+      ${renderChart(data.by_day)}
+      <div class="grid-2" style="margin-top:10px">
+        <div>
+          <h4>По врачам</h4>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Врач</th><th class="num">Приёмов</th><th class="num">Выручка</th></tr></thead>
+            <tbody>${doctorRows || `<tr><td colspan="3" class="empty">Нет данных.</td></tr>`}</tbody>
+          </table></div>
+        </div>
+        <div>
+          <h4>По услугам</h4>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Услуга</th><th class="num">Приёмов</th><th class="num">Выручка</th></tr></thead>
+            <tbody>${serviceRows || `<tr><td colspan="3" class="empty">Нет данных.</td></tr>`}</tbody>
+          </table></div>
+        </div>
+      </div>`;
+  }
+
+  $("revenueButton").onclick = () => {
+    loadRevenue().catch((error) => toast(error.message, true));
   };
 
-  $("doctorsForm").onsubmit = async (event) => {
-    event.preventDefault();
+  $("doctorsButton").onclick = async () => {
     try {
       const params = new URLSearchParams({
         date_from: $("doctorsFrom").value,
@@ -610,38 +1317,37 @@
       const rows = await api(REPORT + "/report/doctors?" + params);
 
       $("doctorsResult").innerHTML = rows.length
-        ? `<table>
+        ? `<div class="table-wrap"><table>
              <thead><tr><th>Врач</th><th>Специальность</th><th class="num">Приёмов</th><th class="num">Завершено</th><th class="num">Выручка</th></tr></thead>
-             <tbody>${rows.map((r) => `
+             <tbody>${rows.map((row) => `
                <tr>
-                 <td>${esc(r.doctor)}</td>
-                 <td>${esc(r.specialization)}</td>
-                 <td class="num">${r.appointments}</td>
-                 <td class="num">${r.done}</td>
-                 <td class="num">${money(r.revenue)}</td>
+                 <td>${esc(row.doctor)}</td>
+                 <td>${esc(row.specialization)}</td>
+                 <td class="num">${row.appointments}</td>
+                 <td class="num">${row.done}</td>
+                 <td class="num">${money(row.revenue)}</td>
                </tr>`).join("")}</tbody>
-           </table>`
+           </table></div>`
         : `<p class="empty">Врачей пока нет.</p>`;
     } catch (error) { toast(error.message, true); }
   };
 
-  $("vaccinationsForm").onsubmit = async (event) => {
-    event.preventDefault();
+  $("vaccinationsButton").onclick = async () => {
     try {
       const rows = await api(REPORT + "/report/vaccinations?days=" + ($("vaccinationsDays").value || "0"));
 
       $("vaccinationsResult").innerHTML = rows.length
-        ? `<table>
+        ? `<div class="table-wrap"><table>
              <thead><tr><th>Питомец</th><th>Владелец</th><th>Вакцина</th><th>Дата</th><th class="num">Дней</th></tr></thead>
-             <tbody>${rows.map((r) => `
+             <tbody>${rows.map((row) => `
                <tr>
-                 <td>${esc(r.pet)}</td>
-                 <td>${esc(r.owner)}</td>
-                 <td>${esc(r.vaccine)}</td>
-                 <td>${r.next_date}</td>
-                 <td class="num">${r.days_left}</td>
+                 <td>${esc(row.pet)}</td>
+                 <td>${esc(row.owner)}</td>
+                 <td>${esc(row.vaccine)}</td>
+                 <td>${row.next_date}</td>
+                 <td class="num">${row.days_left}</td>
                </tr>`).join("")}</tbody>
-           </table>`
+           </table></div>`
         : `<p class="empty">Никому не нужно в ближайшее время.</p>`;
     } catch (error) { toast(error.message, true); }
   };
@@ -651,11 +1357,27 @@
   $("appointmentTime").value = tomorrowAt(10);
   $("vaccinationDate").value = today();
   $("revenueFrom").value = firstDayOfMonth();
-  $("revenueTo").value = today();
+  $("revenueTo").value = lastDayOfMonth();
   $("doctorsFrom").value = firstDayOfMonth();
-  $("doctorsTo").value = today();
+  $("doctorsTo").value = lastDayOfMonth();
+  $("todayLabel").textContent = new Date().toLocaleDateString("ru-RU", {
+    weekday: "long", day: "numeric", month: "long",
+  });
 
-  refreshAll();
+  applyTheme();
+
+  (async () => {
+    try {
+      await loadOwners();
+      await loadPetOptions();
+      await loadPets();
+      await loadDoctors();
+      await loadServices();
+      await loadDashboard();
+    } catch (error) {
+      toast(error.message, true);
+    }
+  })();
 </script>
 
 </body>

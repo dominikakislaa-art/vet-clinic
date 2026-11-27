@@ -178,6 +178,9 @@ Invoke-RestMethod "http://127.0.0.1:8003/report/revenue?date_from=2026-11-01&dat
   "date_to": "2026-11-30",
   "appointments": 2,
   "total": 65.0,
+  "by_day": [
+    { "date": "2026-11-28", "revenue": 65.0 }
+  ],
   "by_doctor": [
     { "doctor": "Петрова Анна Сергеевна", "count": 2, "revenue": 65.0 }
   ],
@@ -241,6 +244,44 @@ Invoke-RestMethod "http://127.0.0.1:8003/report/vaccinations?days=30"
   }
 ]
 ```
+
+---
+
+## 12. Поиск питомца
+
+```powershell
+Invoke-RestMethod "http://127.0.0.1:8001/pets?q=Барс"
+```
+
+Ищет по кличке питомца и по ФИО владельца.
+
+---
+
+## 13. Дашборд и карточка питомца
+
+```powershell
+Invoke-RestMethod "http://127.0.0.1:8003/report/dashboard"
+Invoke-RestMethod "http://127.0.0.1:8003/report/pet/1"
+```
+
+`/report/dashboard` отдаёт всё для главной страницы одним запросом:
+количество владельцев, питомцев, врачей, приёмов сегодня, запланированных,
+выручку за месяц, ближайшие прививки и ближайшие приёмы.
+
+`/report/pet/1` — карточка питомца: данные, все приёмы и все прививки.
+
+---
+
+## 14. Перенос приёма
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8002/appointments/1/reschedule `
+  -ContentType "application/json" `
+  -Body '{"starts_at":"2026-11-29T15:00:00"}'
+```
+
+Перенести можно только запланированный приём. Если у врача уже есть приём
+на это время, вернётся `400`.
 
 ---
 

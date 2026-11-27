@@ -6,7 +6,7 @@
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import ForeignKey, String, create_engine, select
+from sqlalchemy import ForeignKey, String, create_engine, or_, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
 engine = create_engine(
@@ -143,11 +143,14 @@ def create_pet(data: PetIn, db=Depends(get_db)):
 
 @app.get("/pets", response_model=list[PetOut])
 def list_pets(
+    q: str | None = None,
     owner_id: int | None = None,
     species: str | None = None,
     db=Depends(get_db),
 ):
-    stmt = select(Pet)
+    stmt = select(Pet).join(Owner)
+    if q:
+        stmt = stmt.where(or_(Pet.name.ilike(f"%{q}%"), Owner.full_name.ilike(f"%{q}%")))
     if owner_id:
         stmt = stmt.where(Pet.owner_id == owner_id)
     if species:
