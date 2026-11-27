@@ -274,11 +274,12 @@
 
   .stats {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 16px;
     margin-bottom: 20px;
   }
   .stat {
+    width: 100%;
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -287,9 +288,27 @@
     gap: 14px;
     align-items: center;
     box-shadow: var(--shadow);
-    transition: transform .18s, box-shadow .18s;
+    transition: transform .18s, box-shadow .18s, border-color .18s;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    appearance: none;
   }
-  .stat:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -24px rgba(6, 60, 50, .5); }
+  .stat:hover {
+    transform: translateY(-3px);
+    border-color: var(--primary-2);
+    box-shadow: 0 18px 40px -24px rgba(6, 60, 50, .5);
+  }
+  .stat:focus-visible { outline: 2px solid var(--primary-2); outline-offset: 2px; }
+  .stat .arrow {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 17px;
+    opacity: .45;
+    transition: transform .18s, opacity .18s;
+  }
+  .stat:hover .arrow { transform: translateX(3px); opacity: 1; color: var(--primary); }
   .stat .icon {
     width: 48px; height: 48px;
     border-radius: 14px;
@@ -310,7 +329,7 @@
   body.dark .tint-green { background: #12351f; }
   body.dark .tint-rose { background: #3d1620; }
 
-  .stat .value { font-size: 22px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
+  .stat .value { font-size: 22px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; white-space: nowrap; }
   .stat .label { font-size: 12px; color: var(--muted); margin-top: 3px; }
 
   /* ---------- списки ---------- */
@@ -1154,6 +1173,32 @@
     button.onclick = () => setPage(button.dataset.go);
   });
 
+  // кликабельные карточки статистики
+  $("statsGrid").addEventListener("click", (event) => {
+    const card = event.target.closest("button[data-page]");
+    if (!card) return;
+    const target = card.dataset.page;
+
+    if (target === "today") {
+      $("filterStatus").value = "";
+      $("filterDoctor").value = "";
+      $("filterFrom").value = today();
+      $("filterTo").value = today();
+      setPage("appointments");
+    } else if (target === "planned") {
+      $("filterStatus").value = "planned";
+      $("filterDoctor").value = "";
+      $("filterFrom").value = "";
+      $("filterTo").value = "";
+      setPage("appointments");
+    } else if (target === "vaccinations") {
+      setPage("reports");
+      $("vaccinationsButton").click();
+    } else {
+      setPage(target);
+    }
+  });
+
   function reloadCurrent() {
     if (currentTab === "schedule") return loadSchedule();
     if (currentTab === "appointments") return loadAppointments();
@@ -1283,22 +1328,23 @@
     const data = await api(REPORT + "/report/dashboard");
 
     const cards = [
-      ["🐾", "Питомцы", data.pets, "tint-mint"],
-      ["👥", "Владельцы", data.owners, "tint-blue"],
-      ["📅", "Приёмов сегодня", data.appointments_today, "tint-amber"],
-      ["📆", "Запланировано", data.planned, "tint-violet"],
-      ["💰", "Выручка за месяц", money(data.revenue_month), "tint-green"],
-      ["💉", "Скоро прививка", data.vaccinations_soon, "tint-rose"],
+      ["🐾", "Питомцы", data.pets, "tint-mint", "clients", "Открыть клиентов"],
+      ["👥", "Владельцы", data.owners, "tint-blue", "clients", "Открыть клиентов"],
+      ["📅", "Приёмов сегодня", data.appointments_today, "tint-amber", "today", "Показать приёмы на сегодня"],
+      ["📆", "Запланировано", data.planned, "tint-violet", "planned", "Показать запланированные приёмы"],
+      ["💰", "Выручка за месяц", money(data.revenue_month), "tint-green", "reports", "Открыть отчёты"],
+      ["💉", "Скоро прививка", data.vaccinations_soon, "tint-rose", "vaccinations", "Показать ближайшие прививки"],
     ];
 
-    $("statsGrid").innerHTML = cards.map(([icon, label, value, tint]) => `
-      <div class="stat">
+    $("statsGrid").innerHTML = cards.map(([icon, label, value, tint, page, hint]) => `
+      <button class="stat" type="button" data-page="${page}" title="${hint}">
         <div class="icon ${tint}">${icon}</div>
         <div>
           <div class="value">${value}</div>
           <div class="label">${label}</div>
         </div>
-      </div>`).join("");
+        <span class="arrow">→</span>
+      </button>`).join("");
 
     $("upcomingList").innerHTML = data.upcoming.length
       ? data.upcoming.map((appointment) => `
