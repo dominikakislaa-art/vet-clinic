@@ -580,6 +580,47 @@
   .empty-state b { display: block; color: var(--text); font-size: 15px; margin-bottom: 4px; }
   .empty-state p { margin: 0; font-size: 13px; }
 
+  /* ---------- онлайн-запись ---------- */
+
+  .booking-success {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    border-color: var(--primary-2);
+    background: linear-gradient(120deg, var(--soft), var(--card) 60%);
+  }
+  .booking-success .success-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    flex-shrink: 0;
+  }
+  .booking-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .booking-details span {
+    display: block;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .booking-details b { font-size: 14px; }
+
+  .steps { margin: 0; padding-left: 20px; line-height: 1.75; font-size: 13px; color: var(--muted); }
+  .steps b { color: var(--text); }
+  .contacts { margin-top: 18px; display: grid; gap: 8px; font-size: 13px; }
+  .contacts div { display: flex; gap: 9px; align-items: center; }
+
   /* ---------- модальное окно ---------- */
 
   .modal {
@@ -704,6 +745,9 @@
       <button class="menu-item" data-tab="clients"><span class="ico">🐾</span> Клиенты</button>
       <button class="menu-item" data-tab="appointments"><span class="ico">📅</span> Приёмы</button>
       <button class="menu-item" data-tab="reports"><span class="ico">📈</span> Отчёты</button>
+
+      <div class="menu-label">Клиентам</div>
+      <button class="menu-item" data-tab="booking"><span class="ico">📝</span> Онлайн-запись</button>
     </nav>
 
     <div class="sidebar-footer">
@@ -732,7 +776,8 @@
         <h2>Лапа Друга</h2>
         <p>Заботимся о питомцах: ведём карточки, записываем на приём, следим за прививками и считаем выручку — всё в одном месте.</p>
         <div class="hero-actions">
-          <button class="btn on-hero" data-go="appointments">＋ Записать на приём</button>
+          <button class="btn on-hero" data-go="booking">📝 Записаться онлайн</button>
+          <button class="btn on-hero-ghost" data-go="appointments">＋ Записать на приём</button>
           <button class="btn on-hero-ghost" data-go="schedule">📆 Расписание врача</button>
         </div>
       </div>
@@ -771,6 +816,106 @@
         <div id="scheduleSummary"></div>
         <div id="scheduleBody"></div>
       </div>
+    </section>
+
+    <!-- ОНЛАЙН-ЗАПИСЬ -->
+    <section id="booking" class="page">
+      <div class="hero">
+        <span class="hero-kicker">Онлайн-запись</span>
+        <h2>Запишите питомца на приём</h2>
+        <p>Выберите врача, услугу и удобное время — запись подтвердится сразу. Если вы у нас впервые, просто укажите свои данные и данные питомца.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>Запись на приём</h2></div>
+
+          <form id="bookingForm">
+            <label>Владелец</label>
+            <select id="bookingOwner"></select>
+
+            <div id="bookingNewOwner" hidden>
+              <div class="form-grid">
+                <div>
+                  <label>Ваше ФИО</label>
+                  <input id="bookingOwnerName" placeholder="Иванов Иван Иванович">
+                </div>
+                <div>
+                  <label>Телефон</label>
+                  <input id="bookingOwnerPhone" placeholder="+375 29 123-45-67">
+                </div>
+              </div>
+            </div>
+
+            <div id="bookingPetExisting">
+              <label>Питомец</label>
+              <select id="bookingPet"></select>
+            </div>
+
+            <div id="bookingNewPet" hidden>
+              <div class="form-grid">
+                <div>
+                  <label>Кличка</label>
+                  <input id="bookingPetName" placeholder="Барсик">
+                </div>
+                <div>
+                  <label>Вид</label>
+                  <select id="bookingSpecies">
+                    <option>кошка</option>
+                    <option>собака</option>
+                    <option>попугай</option>
+                    <option>другое</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Порода</label>
+                  <input id="bookingPetBreed" placeholder="Британская">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div>
+                <label>Врач</label>
+                <select id="bookingDoctor" required></select>
+              </div>
+              <div>
+                <label>Услуга</label>
+                <select id="bookingService" required></select>
+              </div>
+              <div>
+                <label>Дата</label>
+                <input id="bookingDate" type="date" required>
+              </div>
+              <div>
+                <label>Время</label>
+                <input id="bookingTime" type="time" value="10:00" step="1800" required>
+              </div>
+            </div>
+
+            <div id="bookingBusy" class="muted" style="margin:-2px 0 12px"></div>
+            <button class="btn" id="bookingSubmit" type="submit">Записаться на приём</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Как проходит запись</h2></div>
+          <ol class="steps">
+            <li><b>Выберите себя и питомца</b> — или добавьте новые данные прямо в форме.</li>
+            <li><b>Укажите врача, услугу и время.</b> Рядом видно, какие часы у врача уже заняты.</li>
+            <li><b>Нажмите «Записаться»</b> — запись сразу появится у администратора.</li>
+            <li><b>Приходите к назначенному времени.</b> Если планы изменились, позвоните нам.</li>
+          </ol>
+
+          <div class="contacts">
+            <div>📍 г. Минск, ул. Дружная, 12</div>
+            <div>📞 +375 29 123-45-67</div>
+            <div>🕘 Ежедневно с 9:00 до 20:00</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="bookingResult"></div>
     </section>
 
     <!-- ВРАЧИ -->
@@ -1056,8 +1201,10 @@
   const STATUS = { planned: "Запланирован", done: "Завершён", cancelled: "Отменён" };
   const SPECIES_ICON = { "кошка": "🐈", "собака": "🐕", "попугай": "🦜" };
 
+  let ownersCache = [];
   let petsCache = [];
   let doctorsCache = [];
+  let servicesCache = [];
   let appointmentsCache = [];
   let scheduleCache = [];
   let currentTab = "dashboard";
@@ -1133,6 +1280,12 @@
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
 
+  function tomorrowDay() {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
   function formatDateTime(value) {
     return new Date(value).toLocaleString("ru-RU", {
       day: "2-digit", month: "2-digit", year: "numeric",
@@ -1182,6 +1335,7 @@
   const PAGES = {
     dashboard: ["Обзор", "Главное за сегодня"],
     schedule: ["Расписание", "Записи врача на выбранный день"],
+    booking: ["Онлайн-запись", "Клиент записывает питомца сам"],
     doctors: ["Врачи", "Специалисты клиники"],
     clients: ["Клиенты", "Владельцы и питомцы"],
     appointments: ["Приёмы", "Все записи, диагнозы и вакцинации"],
@@ -1190,6 +1344,7 @@
 
   function setPage(tab) {
     currentTab = tab;
+    if (history.replaceState) history.replaceState(null, "", "#" + tab);
 
     document.querySelectorAll(".menu-item").forEach((button) => {
       button.classList.toggle("active", button.dataset.tab === tab);
@@ -1204,6 +1359,7 @@
     const task = {
       dashboard: loadDashboard,
       schedule: loadSchedule,
+      booking: loadBooking,
       doctors: loadDoctors,
       clients: loadPets,
       appointments: loadAppointments,
@@ -1273,7 +1429,9 @@
 
   async function loadOwners() {
     const list = await api(CLIENTS + "/owners");
+    ownersCache = list;
     $("petOwner").innerHTML = options(list, (owner) => owner.full_name, "сначала создайте владельца");
+    renderBookingOwners();
   }
 
   async function loadPets() {
@@ -1304,6 +1462,7 @@
     const list = options(petsCache, (pet) => `${pet.name} (${pet.owner_name})`, "сначала создайте питомца");
     $("appointmentPet").innerHTML = list;
     $("vaccinationPet").innerHTML = list;
+    renderBookingPets();
   }
 
   async function loadDoctors() {
@@ -1312,8 +1471,12 @@
 
     const keepSchedule = $("scheduleDoctor").value;
     const keepFilter = $("filterDoctor").value;
+    const keepBooking = $("bookingDoctor").value;
 
     $("appointmentDoctor").innerHTML = options(
+      list, (doctor) => `${doctor.full_name} — ${doctor.specialization}`, "сначала создайте врача"
+    );
+    $("bookingDoctor").innerHTML = options(
       list, (doctor) => `${doctor.full_name} — ${doctor.specialization}`, "сначала создайте врача"
     );
     $("filterDoctor").innerHTML = `<option value="">Все врачи</option>` + list.map(
@@ -1325,6 +1488,7 @@
 
     if (keepFilter) $("filterDoctor").value = keepFilter;
     if (keepSchedule) $("scheduleDoctor").value = keepSchedule;
+    if (keepBooking) $("bookingDoctor").value = keepBooking;
 
     $("doctorsCount").textContent = list.length ? `${list.length} чел.` : "пока никого";
     $("doctorsEmpty").hidden = list.length > 0;
@@ -1353,9 +1517,12 @@
   });
 
   async function loadServices() {
-    const list = await api(CLINIC + "/services");
+    servicesCache = await api(CLINIC + "/services");
     $("appointmentService").innerHTML = options(
-      list, (service) => `${service.name} — ${money(service.price)}`, "сначала создайте услугу"
+      servicesCache, (service) => `${service.name} — ${money(service.price)}`, "сначала создайте услугу"
+    );
+    $("bookingService").innerHTML = options(
+      servicesCache, (service) => `${service.name} — ${money(service.price)}`, "пока нет услуг"
     );
   }
 
@@ -1758,6 +1925,204 @@
     } catch (error) { toast(error.message, true); }
   };
 
+  // ---------- онлайн-запись ----------
+
+  function renderBookingOwners() {
+    const select = $("bookingOwner");
+    const keep = select.value;
+
+    select.innerHTML = `<option value="new">➕ Я новый клиент</option>` +
+      ownersCache.map((owner) => `
+        <option value="${owner.id}">${esc(owner.full_name)}${owner.phone ? " · " + esc(owner.phone) : ""}</option>`).join("");
+
+    if (keep && [...select.options].some((option) => option.value === keep)) {
+      select.value = keep;
+    } else {
+      select.value = "new";
+    }
+    toggleBookingFields();
+  }
+
+  function renderBookingPets() {
+    const ownerId = $("bookingOwner").value;
+    const select = $("bookingPet");
+    const keep = select.value;
+
+    if (!ownerId || ownerId === "new") {
+      select.innerHTML = `<option value="new">➕ Новый питомец</option>`;
+      select.value = "new";
+    } else {
+      const pets = petsCache.filter((pet) => pet.owner_id === Number(ownerId));
+      select.innerHTML = pets.map((pet) => `
+        <option value="${pet.id}">${speciesIcon(pet.species)} ${esc(pet.name)}</option>`).join("") +
+        `<option value="new">➕ Новый питомец</option>`;
+      if (keep && [...select.options].some((option) => option.value === keep)) {
+        select.value = keep;
+      }
+    }
+    toggleBookingFields();
+  }
+
+  function toggleBookingFields() {
+    const ownerIsNew = $("bookingOwner").value === "new";
+    $("bookingNewOwner").hidden = !ownerIsNew;
+    $("bookingPetExisting").hidden = ownerIsNew;
+    if (ownerIsNew) $("bookingPet").value = "new";
+    $("bookingNewPet").hidden = ownerIsNew ? false : $("bookingPet").value !== "new";
+  }
+
+  async function loadBookingBusy() {
+    const box = $("bookingBusy");
+    const doctorId = $("bookingDoctor").value;
+    const day = $("bookingDate").value;
+    if (!doctorId || !day) {
+      box.textContent = "";
+      return;
+    }
+
+    try {
+      const rows = await api(`${CLINIC}/appointments?doctor_id=${doctorId}&date_from=${day}&date_to=${day}`);
+      const busy = rows.filter((row) => row.status !== "cancelled")
+        .map((row) => formatTime(row.starts_at))
+        .sort();
+      box.innerHTML = busy.length
+        ? `⏰ В этот день у врача уже занято: <b>${busy.join(", ")}</b>. Выберите другое время.`
+        : "✅ На этот день у врача пока свободно.";
+    } catch (error) {
+      box.textContent = "";
+    }
+  }
+
+  async function loadBooking() {
+    if (!ownersCache.length) await loadOwners();
+    if (!petsCache.length) await loadPetOptions();
+    if (!doctorsCache.length) await loadDoctors();
+    if (!servicesCache.length) await loadServices();
+
+    renderBookingOwners();
+    renderBookingPets();
+    toggleBookingFields();
+    await loadBookingBusy();
+  }
+
+  $("bookingOwner").onchange = () => {
+    renderBookingPets();
+    loadBookingBusy().catch(() => {});
+  };
+  $("bookingPet").onchange = toggleBookingFields;
+  $("bookingDoctor").onchange = () => {
+    loadBookingBusy().catch(() => {});
+  };
+  $("bookingDate").onchange = () => {
+    loadBookingBusy().catch(() => {});
+  };
+
+  $("bookingForm").onsubmit = async (event) => {
+    event.preventDefault();
+    const submit = $("bookingSubmit");
+    submit.disabled = true;
+    submit.textContent = "Записываем…";
+
+    try {
+      const ownerValue = $("bookingOwner").value;
+      let ownerId = ownerValue === "new" ? null : Number(ownerValue);
+      let ownerLabel = "";
+
+      if (ownerId === null) {
+        const fullName = $("bookingOwnerName").value.trim();
+        if (!fullName) throw new Error("Укажите ФИО владельца");
+        const owner = await postJson(CLIENTS + "/owners", {
+          full_name: fullName,
+          phone: $("bookingOwnerPhone").value.trim(),
+        });
+        ownerId = owner.id;
+        ownerLabel = owner.full_name;
+      } else {
+        const owner = ownersCache.find((row) => row.id === ownerId);
+        ownerLabel = owner ? owner.full_name : "";
+      }
+
+      const petValue = $("bookingPet").value;
+      let petId;
+      let petLabel;
+
+      if (petValue === "new" || ownerValue === "new") {
+        const name = $("bookingPetName").value.trim();
+        if (!name) throw new Error("Укажите кличку питомца");
+        const pet = await postJson(CLIENTS + "/pets", {
+          name,
+          species: $("bookingSpecies").value,
+          breed: $("bookingPetBreed").value.trim(),
+          owner_id: ownerId,
+        });
+        petId = pet.id;
+        petLabel = `${speciesIcon(pet.species)} ${pet.name}`;
+      } else {
+        petId = Number(petValue);
+        const pet = petsCache.find((row) => row.id === petId);
+        petLabel = pet ? `${speciesIcon(pet.species)} ${pet.name}` : `#${petId}`;
+      }
+
+      const day = $("bookingDate").value;
+      const time = $("bookingTime").value;
+      if (!day || !time) throw new Error("Выберите дату и время");
+
+      const doctorId = Number($("bookingDoctor").value);
+      const serviceId = Number($("bookingService").value);
+      if (!doctorId) throw new Error("Выберите врача");
+      if (!serviceId) throw new Error("Выберите услугу");
+
+      const appointment = await postJson(CLINIC + "/appointments", {
+        pet_id: petId,
+        doctor_id: doctorId,
+        service_id: serviceId,
+        starts_at: `${day}T${time}:00`,
+      });
+
+      $("bookingResult").innerHTML = `
+        <div class="card booking-success">
+          <div class="success-icon">✅</div>
+          <div style="flex:1">
+            <h2 style="margin:0 0 4px">Вы записаны!</h2>
+            <p class="muted" style="margin:0">Запись №${appointment.id}. Администратор уже видит её в разделе «Приёмы».</p>
+            <div class="booking-details">
+              <div><span>Питомец</span><b>${esc(petLabel)}</b></div>
+              <div><span>Владелец</span><b>${esc(ownerLabel)}</b></div>
+              <div><span>Врач</span><b>${esc(appointment.doctor_name)}</b></div>
+              <div><span>Услуга</span><b>${esc(appointment.service_name)}</b></div>
+              <div><span>Когда</span><b>${formatDateTime(appointment.starts_at)}</b></div>
+              <div><span>Стоимость</span><b>${money(appointment.price)}</b></div>
+            </div>
+            <button class="btn" type="button" id="bookingAgain">Записаться ещё</button>
+          </div>
+        </div>`;
+
+      $("bookingAgain").onclick = () => {
+        $("bookingResult").innerHTML = "";
+        $("bookingForm").reset();
+        $("bookingDate").value = tomorrowDay();
+        $("bookingTime").value = "10:00";
+        renderBookingOwners();
+        renderBookingPets();
+        toggleBookingFields();
+        loadBookingBusy().catch(() => {});
+        $("bookingForm").scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+
+      await loadOwners();
+      await loadPetOptions();
+      await loadPets();
+      await loadDashboard();
+      $("bookingResult").scrollIntoView({ behavior: "smooth", block: "start" });
+      toast("Запись создана");
+    } catch (error) {
+      toast(error.message, true);
+    } finally {
+      submit.disabled = false;
+      submit.textContent = "Записаться на приём";
+    }
+  };
+
   // ---------- поиск и фильтры ----------
 
   $("petSearch").oninput = () => {
@@ -1888,6 +2253,9 @@
   $("appointmentTime").value = tomorrowAt(10);
   $("vaccinationDate").value = today();
   $("scheduleDate").value = today();
+  $("bookingDate").value = tomorrowDay();
+  $("bookingDate").min = today();
+  $("bookingTime").value = "10:00";
   $("revenueFrom").value = firstDayOfMonth();
   $("revenueTo").value = lastDayOfMonth();
   $("doctorsFrom").value = firstDayOfMonth();
@@ -1906,6 +2274,11 @@
       await loadDoctors();
       await loadServices();
       await loadDashboard();
+
+      const startTab = location.hash.replace("#", "");
+      if (startTab && startTab !== "dashboard" && PAGES[startTab]) {
+        setPage(startTab);
+      }
     } catch (error) {
       toast(error.message, true);
     }
