@@ -700,6 +700,7 @@
       <div class="menu-label">Работа</div>
       <button class="menu-item active" data-tab="dashboard"><span class="ico">📊</span> Обзор</button>
       <button class="menu-item" data-tab="schedule"><span class="ico">📆</span> Расписание</button>
+      <button class="menu-item" data-tab="doctors"><span class="ico">🩺</span> Врачи</button>
       <button class="menu-item" data-tab="clients"><span class="ico">🐾</span> Клиенты</button>
       <button class="menu-item" data-tab="appointments"><span class="ico">📅</span> Приёмы</button>
       <button class="menu-item" data-tab="reports"><span class="ico">📈</span> Отчёты</button>
@@ -769,6 +770,60 @@
         </div>
         <div id="scheduleSummary"></div>
         <div id="scheduleBody"></div>
+      </div>
+    </section>
+
+    <!-- ВРАЧИ -->
+    <section id="doctors" class="page">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>Новый врач</h2></div>
+          <form id="doctorForm">
+            <label>ФИО</label>
+            <input id="doctorName" placeholder="Например, Орлова Нина Павловна" required>
+            <label>Специализация</label>
+            <select id="doctorSpecialization">
+              <option>терапевт</option>
+              <option>хирург</option>
+              <option>стоматолог</option>
+              <option>дерматолог</option>
+              <option>офтальмолог</option>
+              <option>ортопед</option>
+              <option>другое</option>
+            </select>
+            <button class="btn">Добавить врача</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Как это работает</h2></div>
+          <p class="muted" style="line-height:1.65;margin:0">
+            Новый врач сразу появится в списке ниже, в форме записи на приём
+            и в расписании. После добавления можно открыть его расписание
+            и записать первого питомца.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Врачи клиники</h2>
+          <span class="pill" id="doctorsCount"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="num">ID</th>
+                <th>Врач</th>
+                <th>Специализация</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="doctorsBody"></tbody>
+          </table>
+        </div>
+        <p id="doctorsEmpty" class="empty" hidden>Врачей пока нет.</p>
       </div>
     </section>
 
@@ -892,18 +947,9 @@
       </div>
 
       <details class="card">
-        <summary>Добавить врача, услугу, запись или вакцинацию</summary>
+        <summary>Добавить услугу, запись или вакцинацию</summary>
 
         <div class="form-grid">
-          <form id="doctorForm">
-            <h4 style="margin-top:0">Новый врач</h4>
-            <label>ФИО</label>
-            <input id="doctorName" placeholder="Петрова Анна Сергеевна" required>
-            <label>Специализация</label>
-            <input id="doctorSpecialization" value="терапевт">
-            <button class="btn">Добавить</button>
-          </form>
-
           <form id="serviceForm">
             <h4 style="margin-top:0">Новая услуга</h4>
             <label>Название</label>
@@ -1136,6 +1182,7 @@
   const PAGES = {
     dashboard: ["Обзор", "Главное за сегодня"],
     schedule: ["Расписание", "Записи врача на выбранный день"],
+    doctors: ["Врачи", "Специалисты клиники"],
     clients: ["Клиенты", "Владельцы и питомцы"],
     appointments: ["Приёмы", "Все записи, диагнозы и вакцинации"],
     reports: ["Отчёты", "Выручка, загрузка врачей и прививки"],
@@ -1157,6 +1204,7 @@
     const task = {
       dashboard: loadDashboard,
       schedule: loadSchedule,
+      doctors: loadDoctors,
       clients: loadPets,
       appointments: loadAppointments,
       reports: loadRevenue,
@@ -1277,7 +1325,32 @@
 
     if (keepFilter) $("filterDoctor").value = keepFilter;
     if (keepSchedule) $("scheduleDoctor").value = keepSchedule;
+
+    $("doctorsCount").textContent = list.length ? `${list.length} чел.` : "пока никого";
+    $("doctorsEmpty").hidden = list.length > 0;
+    $("doctorsBody").innerHTML = list.map((doctor) => `
+      <tr>
+        <td class="num">${doctor.id}</td>
+        <td>
+          <div class="pet-name">
+            <span class="pet-badge">🩺</span>
+            <b>${esc(doctor.full_name)}</b>
+          </div>
+        </td>
+        <td>${esc(doctor.specialization)}</td>
+        <td class="actions">
+          <button class="btn small" data-doctor-schedule="${doctor.id}">Расписание</button>
+        </td>
+      </tr>`).join("");
   }
+
+  $("doctorsBody").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-doctor-schedule]");
+    if (!button) return;
+    $("scheduleDoctor").value = button.dataset.doctorSchedule;
+    $("scheduleDate").value = today();
+    setPage("schedule");
+  });
 
   async function loadServices() {
     const list = await api(CLINIC + "/services");
@@ -1381,7 +1454,7 @@
 
     if (!doctorId) {
       $("scheduleSummary").innerHTML = "";
-      $("scheduleBody").innerHTML = `<div class="empty-state"><div class="empty-emoji">🩺</div><b>Сначала добавьте врача</b><p>Врачи создаются на вкладке «Приёмы».</p></div>`;
+      $("scheduleBody").innerHTML = `<div class="empty-state"><div class="empty-emoji">🩺</div><b>Сначала добавьте врача</b><p>Врачи создаются на вкладке «Врачи».</p></div>`;
       return;
     }
 
