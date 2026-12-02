@@ -580,7 +580,7 @@
   .empty-state b { display: block; color: var(--text); font-size: 15px; margin-bottom: 4px; }
   .empty-state p { margin: 0; font-size: 13px; }
 
-  /* ---------- онлайн-запись ---------- */
+  /* ---------- запись на приём ---------- */
 
   .booking-success {
     display: flex;
@@ -741,13 +741,11 @@
       <div class="menu-label">Работа</div>
       <button class="menu-item active" data-tab="dashboard"><span class="ico">📊</span> Обзор</button>
       <button class="menu-item" data-tab="schedule"><span class="ico">📆</span> Расписание</button>
+      <button class="menu-item" data-tab="booking"><span class="ico">📝</span> Запись на приём</button>
       <button class="menu-item" data-tab="doctors"><span class="ico">🩺</span> Врачи</button>
       <button class="menu-item" data-tab="clients"><span class="ico">🐾</span> Клиенты</button>
       <button class="menu-item" data-tab="appointments"><span class="ico">📅</span> Приёмы</button>
       <button class="menu-item" data-tab="reports"><span class="ico">📈</span> Отчёты</button>
-
-      <div class="menu-label">Клиентам</div>
-      <button class="menu-item" data-tab="booking"><span class="ico">📝</span> Онлайн-запись</button>
     </nav>
 
     <div class="sidebar-footer">
@@ -776,8 +774,8 @@
         <h2>Лапа Друга</h2>
         <p>Заботимся о питомцах: ведём карточки, записываем на приём, следим за прививками и считаем выручку — всё в одном месте.</p>
         <div class="hero-actions">
-          <button class="btn on-hero" data-go="booking">📝 Записаться онлайн</button>
-          <button class="btn on-hero-ghost" data-go="appointments">＋ Записать на приём</button>
+          <button class="btn on-hero" data-go="booking">📝 Записать на приём</button>
+          <button class="btn on-hero-ghost" data-go="appointments">📅 Все приёмы</button>
           <button class="btn on-hero-ghost" data-go="schedule">📆 Расписание врача</button>
         </div>
       </div>
@@ -818,17 +816,17 @@
       </div>
     </section>
 
-    <!-- ОНЛАЙН-ЗАПИСЬ -->
+    <!-- ЗАПИСЬ НА ПРИЁМ -->
     <section id="booking" class="page">
       <div class="hero">
-        <span class="hero-kicker">Онлайн-запись</span>
-        <h2>Запишите питомца на приём</h2>
-        <p>Выберите врача, услугу и удобное время — запись подтвердится сразу. Если вы у нас впервые, просто укажите свои данные и данные питомца.</p>
+        <span class="hero-kicker">Запись на приём</span>
+        <h2>Записать клиента на приём</h2>
+        <p>Выберите владельца и питомца или добавьте новых, укажите врача, услугу, дату и время. Занятые часы показываются сразу.</p>
       </div>
 
       <div class="grid-2">
         <div class="card">
-          <div class="card-head"><h2>Запись на приём</h2></div>
+          <div class="card-head"><h2>Данные записи</h2></div>
 
           <form id="bookingForm">
             <label>Владелец</label>
@@ -837,7 +835,7 @@
             <div id="bookingNewOwner" hidden>
               <div class="form-grid">
                 <div>
-                  <label>Ваше ФИО</label>
+                  <label>ФИО клиента</label>
                   <input id="bookingOwnerName" placeholder="Иванов Иван Иванович">
                 </div>
                 <div>
@@ -894,23 +892,23 @@
             </div>
 
             <div id="bookingBusy" class="muted" style="margin:-2px 0 12px"></div>
-            <button class="btn" id="bookingSubmit" type="submit">Записаться на приём</button>
+            <button class="btn" id="bookingSubmit" type="submit">Записать на приём</button>
           </form>
         </div>
 
         <div class="card">
-          <div class="card-head"><h2>Как проходит запись</h2></div>
+          <div class="card-head"><h2>Подсказка администратору</h2></div>
           <ol class="steps">
-            <li><b>Выберите себя и питомца</b> — или добавьте новые данные прямо в форме.</li>
-            <li><b>Укажите врача, услугу и время.</b> Рядом видно, какие часы у врача уже заняты.</li>
-            <li><b>Нажмите «Записаться»</b> — запись сразу появится у администратора.</li>
-            <li><b>Приходите к назначенному времени.</b> Если планы изменились, позвоните нам.</li>
+            <li><b>Выберите клиента и питомца</b> — или добавьте нового клиента и питомца прямо в форме.</li>
+            <li><b>Укажите врача, услугу, дату и время.</b> Ниже видно, какие часы у врача уже заняты.</li>
+            <li><b>Нажмите «Записать на приём»</b> — запись сразу появится в разделе «Приёмы» и в расписании врача.</li>
+            <li><b>Если время занято,</b> выберите другое — сервис не создаст две записи на один час.</li>
           </ol>
 
           <div class="contacts">
-            <div>📍 г. Минск, ул. Дружная, 12</div>
-            <div>📞 +375 29 123-45-67</div>
-            <div>🕘 Ежедневно с 9:00 до 20:00</div>
+            <div>💡 Новый клиент? Выберите «Новый клиент» и заполните ФИО и телефон.</div>
+            <div>🐾 Новый питомец? Выберите «Новый питомец» и укажите кличку, вид и породу.</div>
+            <div>⏰ Занятые часы врача показываются под формой.</div>
           </div>
         </div>
       </div>
@@ -1092,7 +1090,7 @@
       </div>
 
       <details class="card">
-        <summary>Добавить услугу, запись или вакцинацию</summary>
+        <summary>Добавить услугу или вакцинацию</summary>
 
         <div class="form-grid">
           <form id="serviceForm">
@@ -1102,19 +1100,6 @@
             <label>Цена, Br</label>
             <input id="servicePrice" type="number" value="25" min="0" step="0.01" required>
             <button class="btn">Добавить</button>
-          </form>
-
-          <form id="appointmentForm">
-            <h4 style="margin-top:0">Запись на приём</h4>
-            <label>Питомец</label>
-            <select id="appointmentPet" required></select>
-            <label>Врач</label>
-            <select id="appointmentDoctor" required></select>
-            <label>Услуга</label>
-            <select id="appointmentService" required></select>
-            <label>Дата и время</label>
-            <input id="appointmentTime" type="datetime-local" required>
-            <button class="btn">Записать</button>
           </form>
 
           <form id="vaccinationForm">
@@ -1207,6 +1192,7 @@
   let servicesCache = [];
   let appointmentsCache = [];
   let scheduleCache = [];
+  let bookingBusyRequest = 0;
   let currentTab = "dashboard";
 
   const $ = (id) => document.getElementById(id);
@@ -1273,13 +1259,6 @@
     return `${last.getFullYear()}-${pad(last.getMonth() + 1)}-${pad(last.getDate())}`;
   }
 
-  function tomorrowAt(hour) {
-    const d = new Date();
-    d.setDate(d.getDate() + 1);
-    d.setHours(hour, 0, 0, 0);
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  }
-
   function tomorrowDay() {
     const d = new Date();
     d.setDate(d.getDate() + 1);
@@ -1335,7 +1314,7 @@
   const PAGES = {
     dashboard: ["Обзор", "Главное за сегодня"],
     schedule: ["Расписание", "Записи врача на выбранный день"],
-    booking: ["Онлайн-запись", "Клиент записывает питомца сам"],
+    booking: ["Запись на приём", "Администратор записывает клиента"],
     doctors: ["Врачи", "Специалисты клиники"],
     clients: ["Клиенты", "Владельцы и питомцы"],
     appointments: ["Приёмы", "Все записи, диагнозы и вакцинации"],
@@ -1460,7 +1439,6 @@
   async function loadPetOptions() {
     petsCache = await api(CLIENTS + "/pets");
     const list = options(petsCache, (pet) => `${pet.name} (${pet.owner_name})`, "сначала создайте питомца");
-    $("appointmentPet").innerHTML = list;
     $("vaccinationPet").innerHTML = list;
     renderBookingPets();
   }
@@ -1473,9 +1451,6 @@
     const keepFilter = $("filterDoctor").value;
     const keepBooking = $("bookingDoctor").value;
 
-    $("appointmentDoctor").innerHTML = options(
-      list, (doctor) => `${doctor.full_name} — ${doctor.specialization}`, "сначала создайте врача"
-    );
     $("bookingDoctor").innerHTML = options(
       list, (doctor) => `${doctor.full_name} — ${doctor.specialization}`, "сначала создайте врача"
     );
@@ -1518,9 +1493,6 @@
 
   async function loadServices() {
     servicesCache = await api(CLINIC + "/services");
-    $("appointmentService").innerHTML = options(
-      servicesCache, (service) => `${service.name} — ${money(service.price)}`, "сначала создайте услугу"
-    );
     $("bookingService").innerHTML = options(
       servicesCache, (service) => `${service.name} — ${money(service.price)}`, "пока нет услуг"
     );
@@ -1898,20 +1870,6 @@
     } catch (error) { toast(error.message, true); }
   };
 
-  $("appointmentForm").onsubmit = async (event) => {
-    event.preventDefault();
-    try {
-      await postJson(CLINIC + "/appointments", {
-        pet_id: Number($("appointmentPet").value),
-        doctor_id: Number($("appointmentDoctor").value),
-        service_id: Number($("appointmentService").value),
-        starts_at: $("appointmentTime").value,
-      });
-      await loadAppointments();
-      toast("Приём записан");
-    } catch (error) { toast(error.message, true); }
-  };
-
   $("vaccinationForm").onsubmit = async (event) => {
     event.preventDefault();
     try {
@@ -1925,13 +1883,13 @@
     } catch (error) { toast(error.message, true); }
   };
 
-  // ---------- онлайн-запись ----------
+  // ---------- запись на приём ----------
 
   function renderBookingOwners() {
     const select = $("bookingOwner");
     const keep = select.value;
 
-    select.innerHTML = `<option value="new">➕ Я новый клиент</option>` +
+    select.innerHTML = `<option value="new">➕ Новый клиент</option>` +
       ownersCache.map((owner) => `
         <option value="${owner.id}">${esc(owner.full_name)}${owner.phone ? " · " + esc(owner.phone) : ""}</option>`).join("");
 
@@ -1975,6 +1933,8 @@
     const box = $("bookingBusy");
     const doctorId = $("bookingDoctor").value;
     const day = $("bookingDate").value;
+    const requestId = ++bookingBusyRequest;
+
     if (!doctorId || !day) {
       box.textContent = "";
       return;
@@ -1982,6 +1942,8 @@
 
     try {
       const rows = await api(`${CLINIC}/appointments?doctor_id=${doctorId}&date_from=${day}&date_to=${day}`);
+      if (requestId !== bookingBusyRequest) return;
+
       const busy = rows.filter((row) => row.status !== "cancelled")
         .map((row) => formatTime(row.starts_at))
         .sort();
@@ -1989,7 +1951,7 @@
         ? `⏰ В этот день у врача уже занято: <b>${busy.join(", ")}</b>. Выберите другое время.`
         : "✅ На этот день у врача пока свободно.";
     } catch (error) {
-      box.textContent = "";
+      if (requestId === bookingBusyRequest) box.textContent = "";
     }
   }
 
@@ -2083,8 +2045,8 @@
         <div class="card booking-success">
           <div class="success-icon">✅</div>
           <div style="flex:1">
-            <h2 style="margin:0 0 4px">Вы записаны!</h2>
-            <p class="muted" style="margin:0">Запись №${appointment.id}. Администратор уже видит её в разделе «Приёмы».</p>
+            <h2 style="margin:0 0 4px">Клиент записан!</h2>
+            <p class="muted" style="margin:0">Запись №${appointment.id} появилась в разделе «Приёмы» и в расписании врача.</p>
             <div class="booking-details">
               <div><span>Питомец</span><b>${esc(petLabel)}</b></div>
               <div><span>Владелец</span><b>${esc(ownerLabel)}</b></div>
@@ -2093,7 +2055,7 @@
               <div><span>Когда</span><b>${formatDateTime(appointment.starts_at)}</b></div>
               <div><span>Стоимость</span><b>${money(appointment.price)}</b></div>
             </div>
-            <button class="btn" type="button" id="bookingAgain">Записаться ещё</button>
+            <button class="btn" type="button" id="bookingAgain">Записать ещё</button>
           </div>
         </div>`;
 
@@ -2114,12 +2076,12 @@
       await loadPets();
       await loadDashboard();
       $("bookingResult").scrollIntoView({ behavior: "smooth", block: "start" });
-      toast("Запись создана");
+      toast("Клиент записан на приём");
     } catch (error) {
       toast(error.message, true);
     } finally {
       submit.disabled = false;
-      submit.textContent = "Записаться на приём";
+      submit.textContent = "Записать на приём";
     }
   };
 
@@ -2250,7 +2212,6 @@
 
   // ---------- старт ----------
 
-  $("appointmentTime").value = tomorrowAt(10);
   $("vaccinationDate").value = today();
   $("scheduleDate").value = today();
   $("bookingDate").value = tomorrowDay();
