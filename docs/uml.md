@@ -118,46 +118,7 @@ classDiagram
 
 ---
 
-## 3. Диаграмма компонентов
-
-```mermaid
-flowchart TB
-    User["Пользователь / Swagger"]
-
-    subgraph Clients["Clients :8001"]
-        CAPI["FastAPI"]
-        CDB[("clients.db")]
-    end
-
-    subgraph Clinic["Clinic :8002"]
-        KAPI["FastAPI"]
-        KDB[("clinic.db")]
-    end
-
-    subgraph Report["Report :8003"]
-        UI["Веб-страница /"]
-        RAPI["FastAPI"]
-    end
-
-    User --> UI
-    User --> CAPI
-    User --> KAPI
-    User --> RAPI
-
-    CAPI --> CDB
-    KAPI --> KDB
-
-    UI -->|"fetch"| CAPI
-    UI -->|"fetch"| KAPI
-    UI -->|"fetch"| RAPI
-
-    RAPI -->|"GET /pets"| CAPI
-    RAPI -->|"GET /appointments, /doctors, /vaccinations"| KAPI
-```
-
----
-
-## 4. Диаграмма последовательности — запись, приём, отчёт
+## 3. Диаграмма последовательности — запись, приём, отчёт
 
 ```mermaid
 sequenceDiagram
@@ -191,7 +152,7 @@ sequenceDiagram
 
 ---
 
-## 5. Диаграмма «сущность — связь» (ER)
+## 4. Диаграмма «сущность — связь» (ER)
 
 ```mermaid
 erDiagram
@@ -244,7 +205,7 @@ erDiagram
 
 ---
 
-## 6. Почему это микросервисы
+## 5. Почему это микросервисы
 
 | Сервис | Отвечает за | Своя база |
 |---|---|---|
